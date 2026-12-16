@@ -1,0 +1,7 @@
+# NVIDIA GPU Operator values shared by RKE2 (AWS) and k3s (laptop).
+# Both distros run their embedded containerd with the socket at /run/k3s/containerd.
+# Ref: https://docs.rke2.io/add-ons/gpu_operators
+toolkit:
+  env:
+    - name: CONTAINERD_SOCKET
+      value: /run/k3s/containerd/containerd.sock

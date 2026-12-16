@@ -1,0 +1,4 @@
+# GPU_DRIVER_MODE=host (and always on the laptop): the NVIDIA driver is installed
+# on the host OS with zypper, so the operator must not deploy one.
+driver:
+  enabled: false

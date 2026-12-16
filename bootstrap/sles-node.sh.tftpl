@@ -1,0 +1,122 @@
+#!/bin/bash
+# ai-demo-platform node bootstrap for SLES 16 (rendered by OpenTofu templatefile()).
+# Runs once as EC2 user-data. Log: /var/log/aidemo-bootstrap.log
+#
+# Steps: TTL timer -> SCC registration -> OS update -> (optional) host NVIDIA driver
+#        -> RKE2 install + config -> reboot (new kernel, RKE2 starts on boot)
+set -euo pipefail
+exec > >(tee -a /var/log/aidemo-bootstrap.log) 2>&1
+
+ROLE="${role}"                  # server | agent
+CLUSTER_NAME="${cluster_name}"
+HAS_GPU="${has_gpu}"            # true | false
+GPU_DRIVER_MODE="${gpu_driver_mode}"   # operator | host
+RKE2_CHANNEL="${rke2_channel}"
+SERVER_URL="${server_url}"
+TLS_SAN="${tls_san}"
+EXPIRES_AT="${expires_at}"
+
+STAMP_DIR=/var/lib/aidemo
+mkdir -p "$STAMP_DIR"
+# zypper exits 100-106 for "ok, but reboot/restart needed"; treat those as success.
+zyp() { local rc=0; zypper --non-interactive --gpg-auto-import-keys "$@" || rc=$?; ((rc == 0 || (rc >= 100 && rc <= 106))) || return $rc; }
+step() { echo "=== [aidemo] $(date -u +%FT%TZ) $*"; echo "$*" > "$STAMP_DIR/step"; }
+
+# ---------------------------------------------------------------- 1. TTL ---
+# Power off (the EC2 instance *stops*; EBS and tofu state remain) at EXPIRES_AT.
+# 'make extend HOURS=n' rewrites this timer. Persistent=false: an expired timer
+# does not fire again when you start the instance manually.
+step "ttl timer for $EXPIRES_AT"
+install_ttl() {
+  local when="$${1/T/ }"; when="$${when%Z} UTC"
+  cat > /etc/systemd/system/aidemo-ttl.service <<EOF
+[Unit]
+Description=ai-demo TTL: power off this node
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl poweroff
+EOF
+  cat > /etc/systemd/system/aidemo-ttl.timer <<EOF
+[Unit]
+Description=ai-demo TTL timer (expires $1)
+[Timer]
+OnCalendar=$when
+Persistent=false
+[Install]
+WantedBy=timers.target
+EOF
+  systemctl daemon-reload
+  systemctl enable --now aidemo-ttl.timer
+}
+install_ttl "$EXPIRES_AT"
+
+# -------------------------------------------------------- 2. registration ---
+step "register with SUSE Customer Center"
+SCC_REGCODE='${scc_regcode}'
+SCC_EMAIL='${scc_email}'
+REG="$(command -v suseconnect || command -v SUSEConnect)"
+if [[ -n "$SCC_REGCODE" ]]; then
+  for i in 1 2 3 4 5; do
+    if "$REG" -r "$SCC_REGCODE" $${SCC_EMAIL:+-e "$SCC_EMAIL"}; then break; fi
+    echo "registration attempt $i failed, retrying"; sleep 20
+  done
+else
+  echo "WARNING: no SCC_REGCODE, skipping registration (zypper installs will fail on BYOS)"
+fi
+unset SCC_REGCODE
+
+# --------------------------------------------------------------- 3. update ---
+step "zypper update"
+zyp refresh
+zyp update --auto-agree-with-licenses
+zyp install --auto-agree-with-licenses jq curl tar iptables
+
+# -------------------------------------------------- 4. host NVIDIA driver ---
+# Only in host mode. In operator mode (default) the GPU Operator runs SUSE's
+# precompiled driver container from registry.suse.com/third-party/nvidia,
+# so the host must stay free of NVIDIA kernel modules.
+if [[ "$HAS_GPU" == true && "$GPU_DRIVER_MODE" == host ]]; then
+  step "install NVIDIA open driver on host"
+  zyp addrepo --refresh https://download.nvidia.com/suse/sle16/ nvidia-sle16 || true
+  zyp refresh nvidia-sle16
+  zyp install --auto-agree-with-licenses \
+    nvidia-open-driver-G06-signed-kmp-default nvidia-compute-utils-G06 nvidia-driver-selinux || \
+    echo "WARNING: NVIDIA host driver install failed; see log"
+fi
+
+# ----------------------------------------------------------------- 5. RKE2 ---
+step "install RKE2 $ROLE ($RKE2_CHANNEL)"
+mkdir -p /etc/rancher/rke2
+{
+  echo "token: ${rke2_token}"
+  if [[ "$ROLE" == server ]]; then
+    echo 'write-kubeconfig-mode: "0644"'
+    echo "tls-san:"
+    echo "  - $TLS_SAN"
+    echo "node-label:"
+  else
+    echo "server: $SERVER_URL"
+    echo "node-label:"
+  fi
+  echo "  - aidemo/cluster=$CLUSTER_NAME"
+  echo "  - aidemo/gpu=$HAS_GPU"
+  if [[ "$(getenforce 2>/dev/null || echo Disabled)" == Enforcing ]]; then
+    echo "selinux: true"
+  fi
+} > /etc/rancher/rke2/config.yaml
+chmod 600 /etc/rancher/rke2/config.yaml
+
+# On SLES 16 the installer uses RPMs (and pulls in rke2-selinux).
+curl -sfL https://get.rke2.io | INSTALL_RKE2_CHANNEL="$RKE2_CHANNEL" INSTALL_RKE2_TYPE="$ROLE" sh -
+systemctl enable "rke2-$ROLE.service"
+
+cat > /etc/profile.d/rke2.sh <<'EOF'
+export PATH="$PATH:/var/lib/rancher/rke2/bin"
+[ -r /etc/rancher/rke2/rke2.yaml ] && export KUBECONFIG=/etc/rancher/rke2/rke2.yaml
+alias k=kubectl
+EOF
+
+# --------------------------------------------------------------- 6. reboot ---
+step "done; rebooting into updated kernel"
+touch "$STAMP_DIR/bootstrap-done"
+systemctl reboot

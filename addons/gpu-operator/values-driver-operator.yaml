@@ -1,0 +1,8 @@
+# GPU_DRIVER_MODE=operator: the operator runs SUSE's precompiled, signed driver
+# container. The image tag must match the node's kernel; SUSE publishes them at
+# registry.suse.com/third-party/nvidia (see registry.suse.com for sles16 tags).
+# driver.version is set from GPU_DRIVER_VERSION by scripts/gpu-operator.sh.
+driver:
+  enabled: true
+  repository: registry.suse.com/third-party/nvidia
+  usePrecompiled: true
