@@ -53,6 +53,7 @@ Linux workstations work too: install the same tools with your package manager.
 | AWS account + CLI profile (SSO or keys) | TARGET=aws | `AWS_PROFILE` / `AWS_REGION` in `.env` (defaults `default` / `us-east-1`) |
 | EC2 quota for **G and VT on-demand vCPUs** ≥ 4 (g6.xlarge), ≥ 48 for g6.12xlarge | TARGET=aws | Service Quotas, code `L-DB2E81BA` (checked by `make prereqs`) |
 | **SUSE Customer Center** registration code for SLES | TARGET=aws (BYOS images) | `SCC_REGCODE` in `.env` |
+| **AWS Marketplace subscription** to *SUSE Linux Enterprise Server 16 BYOS* (free, once per account) | TARGET=aws | `make prereqs` prints the subscribe link if missing |
 | NVIDIA NGC API key | NIM / NVAIE demos | `NGC_API_KEY` in `.env` |
 | Hugging Face token | gated models (Llama, …) | `HF_TOKEN` in `.env` |
 

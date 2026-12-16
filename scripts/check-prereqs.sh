@@ -78,6 +78,21 @@ if command -v aws >/dev/null 2>&1; then
       if (( q >= 4 )); then pass "EC2 'Running On-Demand G and VT instances' quota: $q vCPUs"
       else need aws "EC2 G/VT vCPU quota is $q in $AWS_REGION (g6.xlarge needs 4). Request an increase in Service Quotas (code L-DB2E81BA)"; fi
     else soft "could not read EC2 G/VT vCPU quota (needs servicequotas:GetServiceQuota)"; fi
+    # SLES BYOS AMIs are AWS Marketplace products: the account must subscribe once (free).
+    # A dry-run launch says DryRunOperation if allowed, OptInRequired if not subscribed.
+    if ami="$("$PLATFORM_DIR/scripts/resolve-ami.sh" 2>/dev/null)"; then
+      # Accounts without a default VPC need an explicit subnet for the dry run
+      subnet="$(aws ec2 describe-subnets --query 'Subnets[0].SubnetId' --output text 2>/dev/null)"
+      [[ "$subnet" == None ]] && subnet=""
+      dry="$(aws ec2 run-instances --dry-run --image-id "$ami" --instance-type "${GPU_INSTANCE_TYPE:-g6.xlarge}" \
+             ${subnet:+--subnet-id "$subnet"} 2>&1)"
+      if grep -q DryRunOperation <<<"$dry"; then pass "SLES ${SLES_VERSION:-16.0} BYOS AMI $ami launchable (Marketplace subscription OK)"
+      elif grep -q OptInRequired <<<"$dry"; then
+        url="$(grep -Eo 'https://aws.amazon.com/marketplace/pp\?sku=[A-Za-z0-9]+' <<<"$dry" | head -1)"
+        need aws "AWS Marketplace subscription required for the SLES BYOS AMI (free). Open ${url:-the SLES BYOS Marketplace listing} > Continue to Subscribe > Accept Terms"
+      elif [[ -z "$subnet" ]]; then soft "no subnet in $AWS_REGION to dry-run the AMI; Marketplace subscription unverified"
+      else soft "could not verify the AMI is launchable: $(tail -1 <<<"$dry")"; fi
+    else need aws "no SLES ${SLES_VERSION:-16.0} BYOS AMI found in $AWS_REGION"; fi
   else
     if grep -qiE 'sso|token' <<<"$ident"; then
       need aws "AWS credentials invalid for profile '$AWS_PROFILE': SSO session expired? Run: aws sso login --profile $AWS_PROFILE"
