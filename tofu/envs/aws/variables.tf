@@ -31,6 +31,12 @@ variable "ami_id" {
   type        = string
 }
 
+variable "availability_zone" {
+  description = "AZ for the subnet; empty = first AZ in the region"
+  type        = string
+  default     = ""
+}
+
 variable "gpu_instance_type" {
   type    = string
   default = "g6.xlarge"

@@ -32,9 +32,10 @@ resource "aws_key_pair" "demo" {
 }
 
 module "network" {
-  source     = "../../modules/network"
-  name       = local.name
-  admin_cidr = var.admin_cidr
+  source            = "../../modules/network"
+  name              = local.name
+  admin_cidr        = var.admin_cidr
+  availability_zone = var.availability_zone == "" ? null : var.availability_zone
 }
 
 # Stable public IP so the kubeconfig and TLS SAN survive stop/start (TTL).

@@ -20,6 +20,10 @@ provider "aws" {
   region  = var.aws_region
   profile = var.aws_profile
 
+  # Fail fast on InsufficientInstanceCapacity so scripts/aws-up.sh can try the next AZ
+  # (the default retries a capacity error for ~15 minutes).
+  max_retries = 3
+
   default_tags {
     tags = local.tags
   }

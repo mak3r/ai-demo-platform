@@ -35,7 +35,29 @@ export TF_VAR_aws_region="$AWS_REGION" TF_VAR_aws_profile="$AWS_PROFILE" \
   TF_VAR_budget_usd="${BUDGET_USD:-100}" TF_VAR_budget_email="${BUDGET_EMAIL:-}"
 
 tofu_init
-tofu -chdir="$TOFU_DIR" apply -input=false -auto-approve
+
+# GPU capacity varies by AZ. Try the configured AZ (or the one already in state),
+# then every other AZ that offers the instance type, on InsufficientInstanceCapacity.
+current_az="$(tofu -chdir="$TOFU_DIR" state show module.network.aws_subnet.public 2>/dev/null | awk -F'"' '/availability_zone *=/{print $2; exit}')"
+offered="$(aws ec2 describe-instance-type-offerings --location-type availability-zone \
+  --filters Name=instance-type,Values="${GPU_INSTANCE_TYPE:-g6.xlarge}" \
+  --query 'InstanceTypeOfferings[].Location' --output text | tr '\t' '\n' | sort)"
+[[ -n "$offered" ]] || die "${GPU_INSTANCE_TYPE:-g6.xlarge} is not offered in any AZ of $AWS_REGION"
+if [[ -n "${AVAILABILITY_ZONE:-}" ]]; then azs="$AVAILABILITY_ZONE"
+else azs="$(printf '%s\n' "$current_az" $offered | awk 'NF && !seen[$0]++')"; fi
+
+applied=0
+for az in $azs; do
+  log "apply in $az"
+  if tofu -chdir="$TOFU_DIR" apply -input=false -auto-approve -var "availability_zone=$az" 2>&1 | tee "$STATE_DIR/last-apply.log"; then
+    grep -q 'Apply complete' "$STATE_DIR/last-apply.log" && { applied=1; break; }
+  fi
+  if grep -q InsufficientInstanceCapacity "$STATE_DIR/last-apply.log"; then
+    warn "no ${GPU_INSTANCE_TYPE:-g6.xlarge} capacity in $az, trying the next AZ"; continue
+  fi
+  die "tofu apply failed (see $STATE_DIR/last-apply.log)"
+done
+(( applied )) || die "no AZ in $AWS_REGION had capacity for ${GPU_INSTANCE_TYPE:-g6.xlarge}; try later or another GPU_INSTANCE_TYPE"
 
 IP="$(tofu_output server_public_ip)"
 ok "server at $IP"
