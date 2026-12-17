@@ -104,7 +104,7 @@ else need aws "aws cli missing, skipping AWS checks"; fi
 
 echo; log "Laptop"
 if [[ -n "${LAPTOP_SSH_HOST:-}" ]]; then
-  if out="$(TARGET=laptop target_ssh -o BatchMode=yes 'cat /etc/os-release; command -v nvidia-smi && nvidia-smi --query-gpu=name,driver_version --format=csv,noheader' 2>&1)"; then
+  if out="$(TARGET=laptop target_ssh -o BatchMode=yes 'cat /etc/os-release; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null || sudo -n nvidia-smi --query-gpu=name,driver_version --format=csv,noheader' 2>&1)"; then
     pass "ssh ${LAPTOP_SSH_USER:+$LAPTOP_SSH_USER@}$LAPTOP_SSH_HOST works"
     grep -q 'opensuse-tumbleweed' <<<"$out" && pass "laptop runs openSUSE Tumbleweed" || soft "laptop is not Tumbleweed (scripts are tested on Tumbleweed)"
     if gpu="$(grep -iE 'geforce|rtx|nvidia' <<<"$out" | grep ',' | head -1)" && [[ -n "$gpu" ]]; then pass "laptop GPU: $gpu"

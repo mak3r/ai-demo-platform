@@ -29,6 +29,19 @@ GPU has **8 GB VRAM**, so use small or quantized models (≤ 7B at 4-bit) in the
 The GPU Operator then runs with `driver.enabled=false`, because the driver is on the host. The operator
 installs the NVIDIA container toolkit and configures k3s's containerd itself.
 
+## Existing k3s installs are preserved
+
+If k3s is already installed, `make up TARGET=laptop` upgrades it **in place**:
+- `config.yaml`, the service's command-line flags, its enabled/disabled-at-boot state, and any
+  manifests stay as they are. The config and the datastore are backed up to `*.bak-<timestamp>` first.
+- It upgrades one minor version at a time (e.g. 1.34 → 1.35 → 1.36 → 1.37), as Kubernetes requires.
+- If the existing config lacks the workstation's tls-san, it is added as a drop-in
+  (`config.yaml.d/50-aidemo.yaml`), never by editing `config.yaml`.
+- Firewalld: trusts 10.42.0.0/16 and 10.43.0.0/16 (pods/services) and opens 6443/tcp.
+
+`make down TARGET=laptop` only **stops** k3s and its pod containers (`k3s-killall.sh`), which frees the
+GPU. `make laptop-uninstall` removes k3s entirely.
+
 ## VMs (qemu/libvirt)
 
 Extra CPU-only k3s agents can run as VMs for multi-node scheduling demos. GPU passthrough

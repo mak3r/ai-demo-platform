@@ -129,9 +129,10 @@ use_kubeconfig() {
   export KUBECONFIG="$KUBECONFIG_FILE"
 }
 
-# Has the cluster's first node reported Ready?
+# At least one node Ready? (Clusters may carry extra nodes that come and go,
+# e.g. a mock/edge kubelet on the laptop, so do not require all of them.)
 cluster_ready() {
-  kubectl get nodes --no-headers 2>/dev/null | awk '$2!="Ready"{bad=1} END{exit (NR==0||bad)}'
+  kubectl get nodes --no-headers 2>/dev/null | awk '$2=="Ready"{ok=1} END{exit !ok}'
 }
 
 # Human pause for narrated demos. DEMO_AUTO=1 skips the pauses.

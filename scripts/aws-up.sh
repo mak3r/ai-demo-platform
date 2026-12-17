@@ -38,7 +38,7 @@ tofu_init
 
 # GPU capacity varies by AZ. Try the configured AZ (or the one already in state),
 # then every other AZ that offers the instance type, on InsufficientInstanceCapacity.
-current_az="$(tofu -chdir="$TOFU_DIR" state show module.network.aws_subnet.public 2>/dev/null | awk -F'"' '/availability_zone *=/{print $2; exit}')"
+current_az="$(tofu -chdir="$TOFU_DIR" state show module.network.aws_subnet.public 2>/dev/null | awk -F'"' '/availability_zone *=/{print $2; exit}' || true)"
 offered="$(aws ec2 describe-instance-type-offerings --location-type availability-zone \
   --filters Name=instance-type,Values="${GPU_INSTANCE_TYPE:-g6.xlarge}" \
   --query 'InstanceTypeOfferings[].Location' --output text | tr '\t' '\n' | sort)"

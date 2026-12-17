@@ -7,7 +7,7 @@ SHELL := /bin/bash
 S := scripts
 
 .DEFAULT_GOAL := help
-.PHONY: help prereqs config up down start extend status kubeconfig ssh nuke \
+.PHONY: help prereqs config up down laptop-uninstall start extend status kubeconfig ssh nuke \
         gpu-operator gpu-operator-status gpu-operator-uninstall lint fmt validate
 
 help: ## Show targets
@@ -22,8 +22,11 @@ config: ## Show effective config (secrets masked) and AWS identity
 up: prereqs ## Create the cluster for TARGET (aws|laptop) and fetch kubeconfig
 	@$(S)/up.sh
 
-down: ## Destroy the cluster for TARGET
+down: ## AWS: destroy the cluster. Laptop: stop k3s (keeps it installed)
 	@$(S)/down.sh
+
+laptop-uninstall: ## Laptop: uninstall k3s and delete all cluster data
+	@LAPTOP_UNINSTALL=1 TARGET=laptop $(S)/laptop-down.sh
 
 start: ## AWS: start instances stopped by the TTL and reset TTL
 	@$(S)/start.sh

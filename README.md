@@ -96,9 +96,10 @@ make down                   # destroy everything
 Laptop:
 
 ```bash
-make up TARGET=laptop       # installs k3s over ssh (prompts for sudo), fetches kubeconfig
+make up TARGET=laptop       # installs, upgrades or starts k3s over ssh, fetches kubeconfig
 make gpu-operator TARGET=laptop
-make down TARGET=laptop     # uninstalls k3s, leaves the NVIDIA driver
+make down TARGET=laptop     # stops k3s and its pods (stays installed, data kept)
+make laptop-uninstall       # removes k3s and all cluster data (driver untouched)
 ```
 
 `make help` lists every target.
