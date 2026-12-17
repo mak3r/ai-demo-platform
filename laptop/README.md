@@ -19,17 +19,38 @@ GPU has **8 GB VRAM**, so use small or quantized models (≤ 7B at 4-bit) in the
    (Otherwise, use an SSH tunnel: `ssh -L 6443:localhost:6443 laptop`, and point the kubeconfig at 127.0.0.1.)
 
 4. **Keep it awake on AC power.** When nobody is logged in to the desktop, the GNOME *login screen*
-   applies its own power policy and suspends after ~20 min idle, even on AC. Your user's GNOME setting
-   doesn't apply there. To disable that on AC only (battery and lid behavior unchanged):
+   (`gsd-power` running as `gdm-greeter`) suspends the machine after ~20 min idle, even on AC. Its dconf
+   settings are read only when it starts, so changing them doesn't help until a reboot. The reliable fix
+   is at the OS level: a block-mode **logind sleep inhibitor** that is held only while the AC adapter is online.
+   ```bash
+   sudo tee /etc/systemd/system/aidemo-ac-inhibit.service <<'EOF'
+   [Unit]
+   Description=ai-demo: block idle suspend while on AC power
+   ConditionACPower=true
+   [Service]
+   ExecStart=/usr/bin/systemd-inhibit --what=sleep:idle --mode=block --who=ai-demo --why="GPU demo node on AC power" /usr/bin/sleep infinity
+   [Install]
+   WantedBy=multi-user.target
+   EOF
+   sudo tee /etc/udev/rules.d/99-aidemo-ac-inhibit.rules <<'EOF'
+   SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="/usr/bin/systemctl --no-block start aidemo-ac-inhibit.service"
+   SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/usr/bin/systemctl --no-block stop aidemo-ac-inhibit.service"
+   EOF
+   sudo udevadm control --reload && sudo systemctl daemon-reload
+   sudo systemctl enable --now aidemo-ac-inhibit.service
+   systemd-inhibit --list | grep ai-demo     # expect: sleep:idle ... block
+   ```
+   On battery the inhibitor is released, so normal power saving applies. To undo:
+   `sudo systemctl disable --now aidemo-ac-inhibit` and delete the two files.
+   Find what suspended it last time: `sudo journalctl -b | grep -E 'suspend requested|PM: suspend'`.
+
+   Optionally, also set the login screen's own policy (it takes effect after the next reboot or GDM restart):
    ```bash
    sudo mkdir -p /etc/dconf/profile /etc/dconf/db/gdm.d
    printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' | sudo tee /etc/dconf/profile/gdm
    printf "[org/gnome/settings-daemon/plugins/power]\nsleep-inactive-ac-type='nothing'\n" | sudo tee /etc/dconf/db/gdm.d/90-aidemo-no-ac-suspend
    sudo dconf update
-   # and for your own desktop session:
-   gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
    ```
-   Check what suspended it last time: `sudo journalctl -b | grep -E 'suspend requested|PM: suspend'`.
 
 ## What `make up TARGET=laptop` does
 
