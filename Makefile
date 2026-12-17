@@ -11,7 +11,7 @@ S := scripts
         gpu-operator gpu-operator-status gpu-operator-uninstall lint fmt validate
 
 help: ## Show targets
-	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z_-]+:.*## /{printf "  \033[36m%-24s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## /{printf "  \033[36m%-24s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
 
 prereqs: ## Check tools, credentials and access for TARGET
 	@$(S)/check-prereqs.sh
