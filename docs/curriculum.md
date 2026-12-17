@@ -11,7 +11,7 @@ and a **one-command lab**. Lessons live in the repo that contains their lab.
 | | 3 · Drivers and CDI | demo-gpu-operator | ✅ |
 | | 4 · GPU telemetry | demo-gpu-operator | ✅ |
 | | 5 · Sharing a GPU: time-slicing, MPS, MIG | demo-gpu-operator | ✅ |
-| | 6 · **Act 1**: four clients, one GPU | demo-gpu-operator | lesson written, lab in development |
+| | 6 · **Act 1**: four clients, one GPU | demo-gpu-operator | ✅ (verified on the laptop and the L4) |
 | Triton | 1 · **Act 2**: four clients, one Triton server (spec below) | demo-triton | planned |
 | | … dynamic batching tuning, model repository, backends | demo-triton | planned |
 | Ollama, vLLM, KServe, NIM, SUSE AI, OpenVINO | see the roadmap in the [README](../README.md) | | planned |
