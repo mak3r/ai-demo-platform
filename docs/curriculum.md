@@ -13,7 +13,7 @@ and a **one-command lab**. Lessons live in the repo that contains their lab.
 | | 5 · Sharing a GPU: time-slicing, MPS, MIG | ai-demo-gpu-operator | ✅ |
 | | 6 · **Act 1**: four clients, one GPU | ai-demo-gpu-operator | ✅ (verified on the laptop and the L4) |
 | Triton | 1 · Triton in three minutes | [ai-demo-triton](https://github.com/mak3r/ai-demo-triton/tree/main/docs/lessons) | ✅ |
-| | 2 · **Act 2**: four clients, one Triton server (spec below) | ai-demo-triton | ✅ (verified on the L4) |
+| | 2 · **Act 2**: four clients, one Triton server (spec below) | ai-demo-triton | ✅ (verified on the laptop and the L4) |
 | | 3 · Finding the knee: a concurrency sweep | ai-demo-triton | ✅ |
 | | … TensorRT plans, instance groups, ensembles, an LLM backend | ai-demo-triton | planned |
 | Ollama, vLLM, KServe, NIM, SUSE AI, OpenVINO | see the roadmap in the [README](../README.md) | | planned |

@@ -11,7 +11,7 @@ tag of this one:
 |---|------|-----------------|--------|
 | 0 | **ai-demo-platform** | GPU nodes, RKE2/k3s, cost-safe lifecycle | ✅ |
 | 1 | [ai-demo-gpu-operator](https://github.com/mak3r/ai-demo-gpu-operator) | NVIDIA GPU Operator: driver, toolkit, device plugin, GFD, DCGM, time-slicing | ✅ |
-| 2 | [ai-demo-triton](https://github.com/mak3r/ai-demo-triton) | Triton Inference Server: dynamic batching (Act 2), perf_analyzer, backends | in progress |
+| 2 | [ai-demo-triton](https://github.com/mak3r/ai-demo-triton) | Triton Inference Server: dynamic batching (Act 2), perf_analyzer, backends | ✅ lessons 1–3 (laptop + L4); more planned |
 | 3 | ai-demo-ollama | Ollama + Open WebUI on Kubernetes | planned |
 | 4 | ai-demo-vllm | vLLM OpenAI-compatible serving, continuous batching, benchmarks | planned |
 | 5 | ai-demo-kserve | KServe InferenceService, canary, autoscaling | planned |
