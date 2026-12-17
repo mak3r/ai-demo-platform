@@ -34,6 +34,12 @@ install)
   log "installing GPU Operator $VER (driver mode: $mode) on $CLUSTER_NAME-$TARGET"
   [[ "$mode" == operator ]] && check_precompiled_tags
   helm repo add nvidia https://helm.ngc.nvidia.com/nvidia --force-update >/dev/null
+  # Clear a release left 'pending-*' by an interrupted install so re-runs work
+  st="$(helm status gpu-operator -n "$NS" -o json 2>/dev/null | jq -r '.info.status // empty' || true)"
+  if [[ "$st" == pending-* ]]; then
+    warn "release gpu-operator is stuck in '$st'; uninstalling it before reinstalling"
+    helm uninstall gpu-operator -n "$NS" --wait || true
+  fi
   args=(-f "$DIR/values-common.yaml" -f "$DIR/values-driver-$mode.yaml")
   [[ "$mode" == operator ]] && args+=(--set "driver.version=${GPU_DRIVER_VERSION:-595}")
   [[ -n "${GPU_OPERATOR_VALUES:-}" ]] && args+=(-f "$GPU_OPERATOR_VALUES")
