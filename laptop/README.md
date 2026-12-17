@@ -18,6 +18,19 @@ GPU has **8 GB VRAM**, so use small or quantized models (≤ 7B at 4-bit) in the
 3. **Kubernetes API from the workstation**: `sudo firewall-cmd --permanent --add-port=6443/tcp && sudo firewall-cmd --reload`
    (Otherwise, use an SSH tunnel: `ssh -L 6443:localhost:6443 laptop`, and point the kubeconfig at 127.0.0.1.)
 
+4. **Keep it awake on AC power.** When nobody is logged in to the desktop, the GNOME *login screen*
+   applies its own power policy and suspends after ~20 min idle, even on AC. Your user's GNOME setting
+   doesn't apply there. To disable that on AC only (battery and lid behavior unchanged):
+   ```bash
+   sudo mkdir -p /etc/dconf/profile /etc/dconf/db/gdm.d
+   printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' | sudo tee /etc/dconf/profile/gdm
+   printf "[org/gnome/settings-daemon/plugins/power]\nsleep-inactive-ac-type='nothing'\n" | sudo tee /etc/dconf/db/gdm.d/90-aidemo-no-ac-suspend
+   sudo dconf update
+   # and for your own desktop session:
+   gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+   ```
+   Check what suspended it last time: `sudo journalctl -b | grep -E 'suspend requested|PM: suspend'`.
+
 ## What `make up TARGET=laptop` does
 
 1. Copies `install-k3s.sh` and `uninstall-k3s.sh` to `/tmp` on the laptop.

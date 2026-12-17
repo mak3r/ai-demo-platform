@@ -130,7 +130,7 @@ Precedence: **environment / `make VAR=value`** > **`.env`** (yours, gitignored) 
 ```
  workstation (make + bash)                         AWS us-east-1
  ┌────────────────────────┐   tofu apply   ┌──────────────────────────────────────┐
- │ make up / down / status├───────────────►│ VPC 10.42.0.0/16, 1 public subnet    │
+ │ make up / down / status├───────────────►│ VPC 10.100.0.0/16, 1 public subnet   │
  │ ~/.ai-demo/            │                │ SG: 22, 6443, 30000-32767 ← your /32 │
  │   aidemo-aws/          │   ssh/6443     │ ┌──────────────────────────────────┐ │
  │     terraform.tfstate  ├───────────────►│ │ g6.xlarge  SLES 16 BYOS (EIP)    │ │
