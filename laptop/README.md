@@ -52,6 +52,54 @@ GPU has **8 GB VRAM**, so use small or quantized models (≤ 7B at 4-bit) in the
    sudo dconf update
    ```
 
+## Remote access via Tailscale (optional)
+
+On the home LAN the workstation reaches the laptop directly. To work with it from anywhere, put both
+machines on the same [Tailscale](https://tailscale.com) tailnet (the free personal plan is enough).
+Tailscale connects out from each machine, so there is no router port forwarding.
+
+1. **On the laptop**: install it, start it at boot, and join the tailnet:
+   ```bash
+   sudo zypper install tailscale
+   sudo systemctl enable --now tailscaled
+   sudo tailscale up          # prints a login URL: open it in any browser and sign in
+   tailscale status           # the laptop is listed with a 100.x.y.z address
+   ```
+2. **On the workstation**: install the Tailscale app and sign in with the **same** account
+   (with an SSO login such as Google, sign in through that provider in the browser; Tailscale has no password of its own).
+   On macOS, `brew install --cask tailscale` runs an installer that needs your **Mac** admin password,
+   so run it in a normal terminal. Then open the app, approve the network extension, and choose *Log in*.
+3. **In the tailnet admin console**: open *Machines*, then the laptop's menu, then **Disable key expiry**.
+   Otherwise the laptop has to be logged in again (in person) after about 180 days.
+4. **Point the platform at the laptop's tailnet name.** In `.env` (gitignored, so the tailnet name stays out of git):
+   ```bash
+   LAPTOP_SSH_HOST=<laptop-hostname>.<tailnet>.ts.net     # MagicDNS name, from `tailscale status` or the admin console
+   ```
+5. **Add that name to the k3s certificate**, so `kubectl` doesn't fail certificate verification.
+   `make up TARGET=laptop` adds `LAPTOP_SSH_HOST` as a tls-san when it is missing, but it also
+   upgrades k3s. To change only the certificate, add a drop-in on the laptop and restart k3s
+   (running pods are not affected):
+   ```bash
+   printf 'tls-san+:\n  - <laptop-hostname>.<tailnet>.ts.net\n  - <tailscale-ip>\n' \
+     | sudo tee /etc/rancher/k3s/config.yaml.d/60-tailscale.yaml
+   sudo systemctl restart k3s
+   ```
+   Then, on the workstation: `make kubeconfig TARGET=laptop`. The kubeconfig's `server:` now uses the tailnet name.
+6. **Check it**:
+   ```bash
+   export KUBECONFIG=~/.ai-demo/aidemo-laptop/kubeconfig.yaml
+   kubectl get nodes
+   echo | openssl s_client -connect <laptop-hostname>.<tailnet>.ts.net:6443 2>/dev/null \
+     | openssl x509 -noout -ext subjectAltName          # lists the tailnet name and IP
+   ```
+
+**Firewall:** `tailscale0` isn't assigned a firewalld zone, so it uses the default zone (`public`), where
+steps 2 and 3 of the host setup already opened SSH and 6443. Any other port you serve, such as Ollama's
+11434, must be opened there too.
+
+**Power:** the sleep inhibitor (step 4 of the host setup) only works on AC power. A laptop on battery can
+suspend and drop off the tailnet, so keep it plugged in when you work remotely.
+
 ## What `make up TARGET=laptop` does
 
 1. Copies `install-k3s.sh` and `uninstall-k3s.sh` to `/tmp` on the laptop.
