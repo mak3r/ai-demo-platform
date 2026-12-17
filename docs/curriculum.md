@@ -12,15 +12,21 @@ and a **one-command lab**. Lessons live in the repo that contains their lab.
 | | 4 · GPU telemetry | demo-gpu-operator | ✅ |
 | | 5 · Sharing a GPU: time-slicing, MPS, MIG | demo-gpu-operator | ✅ |
 | | 6 · **Act 1**: four clients, one GPU | demo-gpu-operator | ✅ (verified on the laptop and the L4) |
-| Triton | 1 · **Act 2**: four clients, one Triton server (spec below) | demo-triton | planned |
-| | … dynamic batching tuning, model repository, backends | demo-triton | planned |
+| Triton | 1 · Triton in three minutes | [demo-triton](https://github.com/mak3r/demo-triton/tree/main/docs/lessons) | ✅ |
+| | 2 · **Act 2**: four clients, one Triton server (spec below) | demo-triton | ✅ (verified on the L4) |
+| | 3 · Finding the knee: a concurrency sweep | demo-triton | ✅ |
+| | … TensorRT plans, instance groups, ensembles, an LLM backend | demo-triton | planned |
 | Ollama, vLLM, KServe, NIM, SUSE AI, OpenVINO | see the roadmap in the [README](../README.md) | | planned |
 
 ---
 
 ## Act 2 spec: four clients, one Triton server (dynamic batching)
 
-> This is the design for the first demo-triton lesson. Its video is recorded as **"what changed since Act 1"**.
+> This was the design. The built and measured version is
+> [demo-triton lesson 2](https://github.com/mak3r/demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md).
+> It differs in three ways: the backend is ONNX Runtime with **TensorRT** (the CUDA provider re-tunes on
+> every batch-size change); "batching off" is `max_batch_size: 1` (auto-complete adds a batcher otherwise);
+> and with 4 synchronous clients the average batch is about 2, so the big gains appear in the sweep (lesson 3).
 
 ### What changes from Act 1
 | | Act 1 | Act 2 |
