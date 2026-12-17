@@ -10,15 +10,15 @@ tag of this one:
 | # | Repo | What it teaches | Status |
 |---|------|-----------------|--------|
 | 0 | **ai-demo-platform** | GPU nodes, RKE2/k3s, cost-safe lifecycle | ✅ |
-| 1 | [demo-gpu-operator](https://github.com/mak3r/demo-gpu-operator) | NVIDIA GPU Operator: driver, toolkit, device plugin, GFD, DCGM, time-slicing | ✅ |
-| 2 | [demo-triton](https://github.com/mak3r/demo-triton) | Triton Inference Server: dynamic batching (Act 2), perf_analyzer, backends | in progress |
-| 3 | demo-ollama | Ollama + Open WebUI on Kubernetes | planned |
-| 4 | demo-vllm | vLLM OpenAI-compatible serving, continuous batching, benchmarks | planned |
-| 5 | demo-kserve | KServe InferenceService, canary, autoscaling | planned |
-| 6 | demo-nim | NVIDIA NIM / NVIDIA AI Enterprise | planned |
-| 7 | demo-suse-ai | SUSE AI: Rancher, Ollama, Open WebUI, Milvus, observability | planned |
-| 8 | demo-openvino | Intel OpenVINO Model Server on CPU | planned |
-| 9 | demo-rocm / demo-gaudi | AMD ROCm, Intel Gaudi (non-AWS hardware) | later |
+| 1 | [ai-demo-gpu-operator](https://github.com/mak3r/ai-demo-gpu-operator) | NVIDIA GPU Operator: driver, toolkit, device plugin, GFD, DCGM, time-slicing | ✅ |
+| 2 | [ai-demo-triton](https://github.com/mak3r/ai-demo-triton) | Triton Inference Server: dynamic batching (Act 2), perf_analyzer, backends | in progress |
+| 3 | ai-demo-ollama | Ollama + Open WebUI on Kubernetes | planned |
+| 4 | ai-demo-vllm | vLLM OpenAI-compatible serving, continuous batching, benchmarks | planned |
+| 5 | ai-demo-kserve | KServe InferenceService, canary, autoscaling | planned |
+| 6 | ai-demo-nim | NVIDIA NIM / NVIDIA AI Enterprise | planned |
+| 7 | ai-demo-suse-ai | SUSE AI: Rancher, Ollama, Open WebUI, Milvus, observability | planned |
+| 8 | ai-demo-openvino | Intel OpenVINO Model Server on CPU | planned |
+| 9 | ai-demo-rocm / ai-demo-gaudi | AMD ROCm, Intel Gaudi (non-AWS hardware) | later |
 
 **Training material:** every demo is also split into short standalone lessons (a 2–4 min video segment plus a
 one-command lab). See the [curriculum](docs/curriculum.md).

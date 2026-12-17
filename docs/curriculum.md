@@ -6,16 +6,16 @@ and a **one-command lab**. Lessons live in the repo that contains their lab.
 | Module | Lesson | Repo | Status |
 |--------|--------|------|--------|
 | Foundations | 0 · [The lab environment](lessons/00-lab-environment.md) | ai-demo-platform | ✅ |
-| GPU Operator | 1 · The GPU software stack and the operator | [demo-gpu-operator](https://github.com/mak3r/demo-gpu-operator/tree/main/docs/lessons) | ✅ |
-| | 2 · Hardware discovery: NFD and GFD | demo-gpu-operator | ✅ |
-| | 3 · Drivers and CDI | demo-gpu-operator | ✅ |
-| | 4 · GPU telemetry | demo-gpu-operator | ✅ |
-| | 5 · Sharing a GPU: time-slicing, MPS, MIG | demo-gpu-operator | ✅ |
-| | 6 · **Act 1**: four clients, one GPU | demo-gpu-operator | ✅ (verified on the laptop and the L4) |
-| Triton | 1 · Triton in three minutes | [demo-triton](https://github.com/mak3r/demo-triton/tree/main/docs/lessons) | ✅ |
-| | 2 · **Act 2**: four clients, one Triton server (spec below) | demo-triton | ✅ (verified on the L4) |
-| | 3 · Finding the knee: a concurrency sweep | demo-triton | ✅ |
-| | … TensorRT plans, instance groups, ensembles, an LLM backend | demo-triton | planned |
+| GPU Operator | 1 · The GPU software stack and the operator | [ai-demo-gpu-operator](https://github.com/mak3r/ai-demo-gpu-operator/tree/main/docs/lessons) | ✅ |
+| | 2 · Hardware discovery: NFD and GFD | ai-demo-gpu-operator | ✅ |
+| | 3 · Drivers and CDI | ai-demo-gpu-operator | ✅ |
+| | 4 · GPU telemetry | ai-demo-gpu-operator | ✅ |
+| | 5 · Sharing a GPU: time-slicing, MPS, MIG | ai-demo-gpu-operator | ✅ |
+| | 6 · **Act 1**: four clients, one GPU | ai-demo-gpu-operator | ✅ (verified on the laptop and the L4) |
+| Triton | 1 · Triton in three minutes | [ai-demo-triton](https://github.com/mak3r/ai-demo-triton/tree/main/docs/lessons) | ✅ |
+| | 2 · **Act 2**: four clients, one Triton server (spec below) | ai-demo-triton | ✅ (verified on the L4) |
+| | 3 · Finding the knee: a concurrency sweep | ai-demo-triton | ✅ |
+| | … TensorRT plans, instance groups, ensembles, an LLM backend | ai-demo-triton | planned |
 | Ollama, vLLM, KServe, NIM, SUSE AI, OpenVINO | see the roadmap in the [README](../README.md) | | planned |
 
 ---
@@ -23,7 +23,7 @@ and a **one-command lab**. Lessons live in the repo that contains their lab.
 ## Act 2 spec: four clients, one Triton server (dynamic batching)
 
 > This was the design. The built and measured version is
-> [demo-triton lesson 2](https://github.com/mak3r/demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md).
+> [ai-demo-triton lesson 2](https://github.com/mak3r/ai-demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md).
 > It differs in three ways: the backend is ONNX Runtime with **TensorRT** (the CUDA provider re-tunes on
 > every batch-size change); "batching off" is `max_batch_size: 1` (auto-complete adds a batcher otherwise);
 > and with 4 synchronous clients the average batch is about 2, so the big gains appear in the sweep (lesson 3).

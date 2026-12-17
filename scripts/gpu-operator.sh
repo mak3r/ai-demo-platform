@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baseline NVIDIA GPU Operator install used by every demo that needs GPUs.
-# (demo-gpu-operator explains each piece and adds time-slicing, DCGM dashboards, etc.)
+# (ai-demo-gpu-operator explains each piece and adds time-slicing, DCGM dashboards, etc.)
 #   scripts/gpu-operator.sh install|uninstall|status
 source "$(dirname "$0")/../lib/common.sh"
 load_config
