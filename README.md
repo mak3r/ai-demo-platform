@@ -20,6 +20,9 @@ tag of this one:
 | 8 | demo-openvino | Intel OpenVINO Model Server on CPU | planned |
 | 9 | demo-rocm / demo-gaudi | AMD ROCm, Intel Gaudi (non-AWS hardware) | later |
 
+**Training material:** every demo is also split into short standalone lessons (a 2–4 min video segment plus a
+one-command lab). See the [curriculum](docs/curriculum.md).
+
 ---
 
 ## Prerequisites
